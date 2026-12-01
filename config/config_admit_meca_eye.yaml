@@ -1,0 +1,32 @@
+extends: config_admit.yaml
+
+parameters:
+  urdf_string: ../urdf/meca_bota_eye.urdf
+  end_link_name: ee_tool_tip
+  tip_link_name: ee_tool_tip
+  # The Meca Eye model's reset posture, expressed in degrees.
+  home_joint_deg: [0.0, 14.3239448783, 40.1070456592, 0.0, -25.7831007809, 0.0]
+
+admittance:
+  compliance_offset: [0.0, 0.0, 0.0]
+  reduandant_rot_axis: [0.0, 0.0, 1.0]
+
+hardware:
+  force_sensor:
+    driver: bota_ftstack
+    port: /dev/ttyACM0
+    frame: mate_connector_12
+    axis_order: [0, 1, 2, 3, 4, 5]
+    sign: [1, 1, 1, 1, 1, 1]
+    force_unit: N
+    torque_unit: Nm
+    alpha: 1.0
+    deadband: [1.0, 1.0, 1.0, 0.02, 0.02, 0.02]
+    stale_timeout_s: 0.2
+    ok_status: 0
+    allow_throttled: true
+    driver_options:
+      config_file: bota_minione_gen_a.json
+      tare_on_start: true
+      # Measured on SN001375 / FW V1.0.19 with SDK 1.1.18.
+      timestamp_wrap_period_us: 715827883

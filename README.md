@@ -5,14 +5,16 @@ This project received hardware support from the BOTA System.
 
 ## Contents
 
-- `admittance_entry.py`: runtime entry (sim + hardware)
+- `admittance_entry.py`: runtime entry for simulation, hardware, GUI, and FTStack sensor sampling
 - `controller/integrated_admittance_controller.py`: standalone integrated controller
 - `controller/qp_builder.py`: standalone QP builder
 - `controller/config_schema.py`: standalone config schema
-- `config/config_admit.yaml`: standalone config
+- `config/config_admit.yaml`: legacy setup
+- `config/config_admit_meca_eye.yaml`: Meca Eye with the MiniONE Gen A sensor
 - `urdf/meca_robot_with_botaandshaft.urdf`: standalone URDF
 - `meshes/`: URDF mesh assets
-- `hardware/ftsensor.py`: force sensor driver
+- `hardware/ftsensor.py`: legacy serial force sensor driver
+- `hardware/ftstack_runtime.py`: MiniONE Gen A SDK adapter
 
 ## Dependencies
 
@@ -42,6 +44,55 @@ python -c "import optas, casadi; print('optas/casadi ok')"
 
 If you run in ROS environment, `ament_index_python` can be used automatically.
 In standalone mode, this module falls back to local URDF path from config.
+
+## Meca Eye with MiniONE Gen A
+
+The Meca Eye configuration uses the local `urdf/meca_bota_eye.urdf` and its mesh
+assets from the `admittance_learning` Meca Eye profile. The controller tracks
+`ee_tool_tip` and transfers the six-axis wrench from `mate_connector_12` to the
+tip frame and origin before applying the admittance law.
+
+Install the SDK version used by the reference hardware setup:
+
+```bash
+python -m pip install bota-driver==1.1.18
+```
+
+To read the real sensor without connecting to a robot, start with no external
+contact force so the SDK can tare:
+
+```bash
+python admittance_entry.py --config config/config_admit_meca_eye.yaml --sensor-only --samples 100
+```
+
+For the robot position-command loop or GUI:
+
+```bash
+python admittance_entry.py --config config/config_admit_meca_eye.yaml --mode hardware --robot-ip 192.168.0.100
+python admittance_entry.py --config config/config_admit_meca_eye.yaml --mode gui --robot-ip 192.168.0.100
+```
+
+The profile defaults to `/dev/ttyACM0`. Use `--sensor-port` to select another
+device path. On Windows x64, the pinned SDK provides a wheel for CPython 3.12
+and later. Pass the port shown in Device Manager, for example:
+
+```powershell
+py -3.12 -m pip install bota-driver==1.1.18
+py -3.12 admittance_entry.py --config config/config_admit_meca_eye.yaml --sensor-only --sensor-port COM3
+```
+
+Use the same `--sensor-port COM3` override with hardware or GUI mode.
+
+The configured `715827883` µs timestamp wrap period was measured
+on MiniONE SN001375 with firmware V1.0.19. Verify the counter period before using
+the profile with a different device or firmware.
+
+The interface acceptance tests run with SDK substitutes and require the
+controller dependencies and pytest:
+
+```bash
+python -m pytest -q tests/test_meca_eye.py
+```
 
 ## Config Notes (`config/config_admit.yaml`)
 

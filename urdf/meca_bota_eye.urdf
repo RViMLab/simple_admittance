@@ -1,0 +1,671 @@
+<robot name="meca_bota_eye">
+  <link name="world" />
+  <joint name="world_to_base" type="fixed">
+    <parent link="world" />
+    <child link="meca_base_link" />
+    <origin rpy="0 0 0" xyz="0 0 0" />
+  </joint>
+  <link name="meca_base_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_500_r3_base.dae" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_500_r3_base_collision.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="meca_axis_1_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_500_r3_j1.dae" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_500_r3_j1_collision.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="meca_axis_1_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="0.012498 0 0.091" />
+    <parent link="meca_base_link" />
+    <child link="meca_axis_1_link" />
+    <axis xyz="0 0 1" />
+    <limit effort="10.0" lower="-3.05433" upper="3.05433" velocity="2.61799" />
+  </joint>
+  <link name="meca_axis_2_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_500_r3_j2.dae" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_500_r3_j2_collision.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="meca_axis_2_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="0 0 0.044" />
+    <parent link="meca_axis_1_link" />
+    <child link="meca_axis_2_link" />
+    <axis xyz="0 1 0" />
+    <limit effort="10.0" lower="-1.22173048" upper="1.5708" velocity="2.61799" />
+  </joint>
+  <link name="meca_axis_3_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_500_r3_j3.dae" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_500_r3_j3_collision.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="meca_axis_3_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="0 0 0.135" />
+    <parent link="meca_axis_2_link" />
+    <child link="meca_axis_3_link" />
+    <axis xyz="0 1 0" />
+    <limit effort="10.0" lower="-2.35619" upper="1.22173048" velocity="3.14159" />
+  </joint>
+  <link name="meca_axis_4_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_500_r3_j4.dae" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_500_r3_j4_collision.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="meca_axis_4_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="0 0 0.038" />
+    <parent link="meca_axis_3_link" />
+    <child link="meca_axis_4_link" />
+    <axis xyz="1 0 0" />
+    <limit effort="10.0" lower="-2.96706" upper="2.96706" velocity="5.23599" />
+  </joint>
+  <link name="meca_axis_5_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_500_r3_j5.dae" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_500_r3_j5_collision.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="meca_axis_5_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="0.12 0 0" />
+    <parent link="meca_axis_4_link" />
+    <child link="meca_axis_5_link" />
+    <axis xyz="0 1 0" />
+    <limit effort="10.0" lower="-2.00713" upper="2.00713" velocity="5.23599" />
+  </joint>
+  <link name="meca_axis_6_link">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_500_r3_j6.dae" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_500_r3_j6_collision.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="meca_axis_6_joint" type="revolute">
+    <origin rpy="0 0 0" xyz="0.07 0 0" />
+    <parent link="meca_axis_5_link" />
+    <child link="meca_axis_6_link" />
+    <axis xyz="1 0 0" />
+    <limit effort="10.0" lower="-3.14159" upper="3.14159" velocity="8.72665" />
+  </joint>
+  <link name="meca_bota_eye_din_912_m2_5_x_12_____12s_a2_70_nt_din_912_m2_5_x_12_____12s_a2_70_nt__thdschpat">
+    <inertial>
+      <mass value="1.61573e-08" />
+      <origin xyz="0.000666036 1.42874e-18 -1.34212e-19" rpy="0 -0 0" />
+      <inertia ixx="4.90735e-14" ixy="0" ixz="0" iyy="2.68182e-14" iyz="0" izz="2.68182e-14" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 -0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_bota_eye/DIN_912_M2_5_x_12_____12S_A2_70_NT_DIN_912_M2_5_x_12_____12S_A2_70_NT__ThdSchPat.stl" scale="1 1 1" />
+      </geometry>
+      <material name="0.776471_0.756863_0.737255_0.000000_0.000000">
+        <color rgba="0.776471 0.756863 0.737255 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="meca_bota_eye_din_912_m2_5_x_12_____12s_a2_70_nt_din_912_m2_5_x_12_____12s_a2_70_nt__thdschpat_1">
+    <inertial>
+      <mass value="1.61573e-08" />
+      <origin xyz="0.000666036 1.31227e-18 -1.69001e-19" rpy="0 -0 0" />
+      <inertia ixx="4.90735e-14" ixy="0" ixz="0" iyy="2.68182e-14" iyz="0" izz="2.68182e-14" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 -0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_bota_eye/DIN_912_M2_5_x_12_____12S_A2_70_NT_DIN_912_M2_5_x_12_____12S_A2_70_NT__ThdSchPat_1.stl" scale="1 1 1" />
+      </geometry>
+      <material name="0.776471_0.756863_0.737255_0.000000_0.000000">
+        <color rgba="0.776471 0.756863 0.737255 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="meca_bota_eye_din_912_m2_5_x_12_____12s_a2_70_nt_din_912_m2_5_x_12_____12s_a2_70_nt__thdschpat_2">
+    <inertial>
+      <mass value="1.61573e-08" />
+      <origin xyz="0.000666036 1.72823e-18 -1.02448e-19" rpy="0 -0 0" />
+      <inertia ixx="4.90735e-14" ixy="0" ixz="0" iyy="2.68182e-14" iyz="0" izz="2.68182e-14" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 -0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_bota_eye/DIN_912_M2_5_x_12_____12S_A2_70_NT_DIN_912_M2_5_x_12_____12S_A2_70_NT__ThdSchPat_2.stl" scale="1 1 1" />
+      </geometry>
+      <material name="0.776471_0.756863_0.737255_0.000000_0.000000">
+        <color rgba="0.776471 0.756863 0.737255 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="meca_bota_eye_lap_p002_m8_cable_gland__fillet1">
+    <inertial>
+      <mass value="3.50617e-07" />
+      <origin xyz="-2.90617e-07 4.5263e-08 0.00511999" rpy="0 -0 0" />
+      <inertia ixx="3.78998e-12" ixy="0" ixz="3.04563e-15" iyy="3.78978e-12" iyz="-3.4302e-15" izz="3.78767e-12" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 -0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_bota_eye/LAP_P002_M8_CABLE_GLAND__Fillet1.stl" scale="1 1 1" />
+      </geometry>
+      <material name="0.776471_0.756863_0.737255_0.000000_0.000000">
+        <color rgba="0.776471 0.756863 0.737255 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="mate_connector_1">
+    <inertial>
+      <mass value="1e-09" />
+      <origin xyz="0 0 0" rpy="0 -0 0" />
+      <inertia ixx="4e-14" ixy="0" ixz="0" iyy="4e-14" iyz="0" izz="4e-14" />
+    </inertial>
+  </link>
+  <link name="mate_connector_10">
+    <inertial>
+      <mass value="1e-09" />
+      <origin xyz="0 0 0" rpy="0 -0 0" />
+      <inertia ixx="4e-14" ixy="0" ixz="0" iyy="4e-14" iyz="0" izz="4e-14" />
+    </inertial>
+  </link>
+  <link name="mate_connector_11">
+    <inertial>
+      <mass value="1e-09" />
+      <origin xyz="0 0 0" rpy="0 -0 0" />
+      <inertia ixx="4e-14" ixy="0" ixz="0" iyy="4e-14" iyz="0" izz="4e-14" />
+    </inertial>
+  </link>
+  <link name="mate_connector_12">
+    <inertial>
+      <mass value="1e-09" />
+      <origin xyz="0 0 0" rpy="0 -0 0" />
+      <inertia ixx="4e-14" ixy="0" ixz="0" iyy="4e-14" iyz="0" izz="4e-14" />
+    </inertial>
+  </link>
+  <link name="mate_connector_2">
+    <inertial>
+      <mass value="1e-09" />
+      <origin xyz="0 0 0" rpy="0 -0 0" />
+      <inertia ixx="4e-14" ixy="0" ixz="0" iyy="4e-14" iyz="0" izz="4e-14" />
+    </inertial>
+  </link>
+  <link name="mate_connector_2_1">
+    <inertial>
+      <mass value="1e-09" />
+      <origin xyz="0 0 0" rpy="0 -0 0" />
+      <inertia ixx="4e-14" ixy="0" ixz="0" iyy="4e-14" iyz="0" izz="4e-14" />
+    </inertial>
+  </link>
+  <link name="mate_connector_4">
+    <inertial>
+      <mass value="1e-09" />
+      <origin xyz="0 0 0" rpy="0 -0 0" />
+      <inertia ixx="4e-14" ixy="0" ixz="0" iyy="4e-14" iyz="0" izz="4e-14" />
+    </inertial>
+  </link>
+  <link name="mate_connector_5">
+    <inertial>
+      <mass value="1e-09" />
+      <origin xyz="0 0 0" rpy="0 -0 0" />
+      <inertia ixx="4e-14" ixy="0" ixz="0" iyy="4e-14" iyz="0" izz="4e-14" />
+    </inertial>
+  </link>
+  <link name="mate_connector_6">
+    <inertial>
+      <mass value="1e-09" />
+      <origin xyz="0 0 0" rpy="0 -0 0" />
+      <inertia ixx="4e-14" ixy="0" ixz="0" iyy="4e-14" iyz="0" izz="4e-14" />
+    </inertial>
+  </link>
+  <link name="mate_connector_7">
+    <inertial>
+      <mass value="1e-09" />
+      <origin xyz="0 0 0" rpy="0 -0 0" />
+      <inertia ixx="4e-14" ixy="0" ixz="0" iyy="4e-14" iyz="0" izz="4e-14" />
+    </inertial>
+  </link>
+  <link name="mate_connector_8">
+    <inertial>
+      <mass value="1e-09" />
+      <origin xyz="0 0 0" rpy="0 -0 0" />
+      <inertia ixx="4e-14" ixy="0" ixz="0" iyy="4e-14" iyz="0" izz="4e-14" />
+    </inertial>
+  </link>
+  <link name="mate_connector_9">
+    <inertial>
+      <mass value="1e-09" />
+      <origin xyz="0 0 0" rpy="0 -0 0" />
+      <inertia ixx="4e-14" ixy="0" ixz="0" iyy="4e-14" iyz="0" izz="4e-14" />
+    </inertial>
+  </link>
+  <link name="meca_bota_eye_min_a001_sensing_element__1_" />
+  <link name="meca_bota_eye_min_p000_0_5mmm_extra_sensing_element__sensing_element">
+    <inertial>
+      <mass value="1.62677e-06" />
+      <origin xyz="9.7039e-20 -2.27675e-19 -0.00214099" rpy="0 -0 0" />
+      <inertia ixx="6.43428e-11" ixy="0" ixz="0" iyy="6.68905e-11" iyz="0" izz="1.26474e-10" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 -0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_bota_eye/MIN_P000_0_5mmm_extra_Sensing_Element__SENSING_ELEMENT.stl" scale="1 1 1" />
+      </geometry>
+      <material name="0.250980_0.250980_0.250980_0.000000_0.000000">
+        <color rgba="0.25098 0.25098 0.25098 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="meca_bota_eye_min_p001_main_body__thread2">
+    <inertial>
+      <mass value="6.44263e-06" />
+      <origin xyz="-0.0137009 1.07983e-05 0.00856515" rpy="0 -0 0" />
+      <inertia ixx="7.85961e-10" ixy="-7.668e-13" ixz="-1.65333e-11" iyy="8.95347e-10" iyz="-3.5611e-14" izz="1.09937e-09" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.0125 -4.02031e-18 -2.5e-05" rpy="0 -0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_bota_eye/MIN_P001_MAIN_BODY__Thread2.stl" scale="1 1 1" />
+      </geometry>
+      <material name="0.250980_0.250980_0.250980_0.000000_0.000000">
+        <color rgba="0.25098 0.25098 0.25098 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="meca_bota_eye_oring_minione_uart_gland_manufacturing__revolve1">
+    <inertial>
+      <mass value="7.27475e-08" />
+      <origin xyz="6.82234e-20 0.0015 8.12653e-20" rpy="0 -0 0" />
+      <inertia ixx="2.91366e-13" ixy="0" ixz="0" iyy="4.78437e-13" iyz="0" izz="2.91366e-13" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 -0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_bota_eye/Oring_MiniONE_UART_Gland_MANUFACTURING__Revolve1.stl" scale="1 1 1" />
+      </geometry>
+      <material name="0.250980_0.250980_0.250980_0.000000_0.000000">
+        <color rgba="0.25098 0.25098 0.25098 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="meca_bota_eye_par_00006_prt_lightpipe_ip68__revolve1">
+    <inertial>
+      <mass value="4.89787e-09" />
+      <origin xyz="-5.65389e-07 -8.0948e-07 0.000935041" rpy="0 -0 0" />
+      <inertia ixx="3.03923e-15" ixy="0" ixz="0" iyy="3.03863e-15" iyz="0" izz="1.95823e-15" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 -0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_bota_eye/PAR_00006_PRT_LIGHTPIPE_IP68__Revolve1.stl" scale="1 1 1" />
+      </geometry>
+      <material name="0.847059_0.847059_0.847059_0.000000_0.000000">
+        <color rgba="0.847059 0.847059 0.847059 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="meca_bota_eye_par_00006_prt_lightpipe_ip68__revolve1_1">
+    <inertial>
+      <mass value="4.89787e-09" />
+      <origin xyz="5.69609e-07 8.11277e-07 0.000935041" rpy="0 -0 0" />
+      <inertia ixx="3.03923e-15" ixy="0" ixz="0" iyy="3.03863e-15" iyz="0" izz="1.95823e-15" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 -0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_bota_eye/PAR_00006_PRT_LIGHTPIPE_IP68__Revolve1_1.stl" scale="1 1 1" />
+      </geometry>
+      <material name="0.847059_0.847059_0.847059_0.000000_0.000000">
+        <color rgba="0.847059 0.847059 0.847059 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="meca_bota_eye_par_00009_prt_oring_23x1_nbr_50__o_ring">
+    <inertial>
+      <mass value="1.36015e-07" />
+      <origin xyz="-4.77974e-19 0 0" rpy="0 -0 0" />
+      <inertia ixx="1.02532e-11" ixy="0" ixz="0" iyy="1.02532e-11" iyz="0" izz="2.04682e-11" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 -0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_bota_eye/PAR_00009_PRT_ORING_23x1_NBR_50__O_ring.stl" scale="1 1 1" />
+      </geometry>
+      <material name="0.501961_0.000000_0.000000_0.000000_0.000000">
+        <color rgba="0.501961 0 0 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="meca_bota_eye_part_1">
+    <inertial>
+      <mass value="7.00496e-07" />
+      <origin xyz="0.007 -2.28281e-12 0.00213349" rpy="0 -0 0" />
+      <inertia ixx="1.3627e-11" ixy="0" ixz="0" iyy="2.5386e-11" iyz="0" izz="3.6828e-11" />
+    </inertial>
+    <visual>
+      <origin xyz="0.007 0.007 -0.001" rpy="0 -0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_bota_eye/Part_1.stl" scale="1 1 1" />
+      </geometry>
+      <material name="0.615686_0.811765_0.929412_0.000000_0.000000">
+        <color rgba="0.615686 0.811765 0.929412 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="meca_bota_eye_part_1_1">
+    <inertial>
+      <mass value="2.13488e-06" />
+      <origin xyz="6.24788e-20 -0.007 0.00525382" rpy="0 -0 0" />
+      <inertia ixx="8.43641e-11" ixy="0" ixz="0" iyy="1.11611e-10" iyz="0" izz="9.79351e-11" />
+    </inertial>
+    <visual>
+      <origin xyz="8.01075e-19 6.7861e-19 0.014" rpy="0 -0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_bota_eye/Part_1_1.stl" scale="1 1 1" />
+      </geometry>
+      <material name="0.615686_0.811765_0.929412_0.000000_0.000000">
+        <color rgba="0.615686 0.811765 0.929412 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="meca_bota_eye_part_1_2">
+    <inertial>
+      <mass value="6.00739e-06" />
+      <origin xyz="-0.006 0.003 -0.040357" rpy="0 -0 0" />
+      <inertia ixx="3.99701e-09" ixy="0" ixz="0" iyy="4.04113e-09" iyz="0" izz="3.42013e-10" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.006 0.003 -0.066" rpy="0 -0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_bota_eye/Part_1_2.stl" scale="1 1 1" />
+      </geometry>
+      <material name="0.615686_0.811765_0.929412_0.000000_0.000000">
+        <color rgba="0.615686 0.811765 0.929412 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="meca_bota_eye_part_1_3">
+    <inertial>
+      <mass value="2.04204e-06" />
+      <origin xyz="-6.46857e-20 -0.0206154 -7.64076e-20" rpy="0 -0 0" />
+      <inertia ixx="3.29808e-10" ixy="0" ixz="0" iyy="1.60889e-11" iyz="0" izz="3.29808e-10" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 -0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_bota_eye/Part_1_3.stl" scale="1 1 1" />
+      </geometry>
+      <material name="0.615686_0.811765_0.929412_0.000000_0.000000">
+        <color rgba="0.615686 0.811765 0.929412 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="meca_bota_eye_part_1_4">
+    <inertial>
+      <mass value="2.89602e-06" />
+      <origin xyz="1.65128e-19 -0.00245042 2.98539e-19" rpy="0 -0 0" />
+      <inertia ixx="1.59352e-10" ixy="0" ixz="0" iyy="3.21979e-10" iyz="0" izz="1.74385e-10" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -9.18485e-19" rpy="0 -0 0" />
+      <geometry>
+        <mesh filename="../meshes/meca_bota_eye/Part_1_4.stl" scale="1 1 1" />
+      </geometry>
+      <material name="0.615686_0.811765_0.929412_0.000000_0.000000">
+        <color rgba="0.615686 0.811765 0.929412 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="meca_bota_eye_root" />
+  <link name="ee_link" />
+  <link name="ee_tool_link" />
+  <link name="ee_tool_tip" />
+  <link name="ee_tool_tip2" />
+  <joint name="meca_axis_6_to_meca_bota_eye_mount" type="fixed">
+    <parent link="meca_axis_6_link" />
+    <child link="mate_connector_2_1" />
+    <origin xyz="0 0 0" rpy="0 -1.5707963267948966 -3.141592653589793" />
+  </joint>
+  <joint name="meca_bota_eye_mate_connector_2" type="fixed">
+    <origin xyz="0 -0 -0" rpy="-1.5708 -3.673205103330055e-06 -1.570796326781404" />
+    <axis xyz="0 0 1" />
+    <parent link="mate_connector_2_1" />
+    <child link="meca_bota_eye_part_1_4" />
+  </joint>
+  <joint name="meca_bota_eye_fastened_1" type="fixed">
+    <origin xyz="3.373783789347278e-24 3.373783789324519e-24 -9.184849999876076e-19" rpy="-2.356194490195718 -1.570791132121014 -2.356194490195718" />
+    <axis xyz="0 -1 0" />
+    <parent link="meca_bota_eye_part_1_4" />
+    <child link="meca_bota_eye_root" />
+  </joint>
+  <joint name="meca_bota_eye_fastened_1_1" type="fixed">
+    <origin xyz="1.50912e-18 -0.005 0.0125" rpy="0 -1.5708 1.5708" />
+    <axis xyz="-0 -0 -1" />
+    <parent link="meca_bota_eye_part_1_4" />
+    <child link="meca_bota_eye_min_p001_main_body__thread2" />
+  </joint>
+  <joint name="meca_bota_eye_mate_connector_1" type="fixed">
+    <origin xyz="0.005 -0.0125 5.99398e-19" rpy="0 -1.5708 3.14159" />
+    <axis xyz="0 0 1" />
+    <parent link="meca_bota_eye_part_1_4" />
+    <child link="mate_connector_1" />
+  </joint>
+  <joint name="meca_bota_eye_hanging_node_to_root_joint" type="fixed">
+    <origin xyz="0.018 -6.13782e-18 0.083175" rpy="3.14159 -0 1.5708" />
+    <axis xyz="0 0 1" />
+    <parent link="meca_bota_eye_root" />
+    <child link="mate_connector_8" />
+  </joint>
+  <joint name="meca_bota_eye_group_1_fastened_joint_3" type="fixed">
+    <origin xyz="0.00195962 -0.00399774 0.009725" rpy="1.5708 0.959931 -1.82387" />
+    <axis xyz="0 0 1" />
+    <parent link="meca_bota_eye_min_p001_main_body__thread2" />
+    <child link="meca_bota_eye_par_00006_prt_lightpipe_ip68__revolve1_1" />
+  </joint>
+  <joint name="meca_bota_eye_group_1_fastened_joint_8" type="fixed">
+    <origin xyz="-0.0125 -0.0095 0.003175" rpy="0 -1.5708 0" />
+    <axis xyz="-0 -0 -1" />
+    <parent link="meca_bota_eye_min_p001_main_body__thread2" />
+    <child link="meca_bota_eye_din_912_m2_5_x_12_____12s_a2_70_nt_din_912_m2_5_x_12_____12s_a2_70_nt__thdschpat" />
+  </joint>
+  <joint name="meca_bota_eye_mate_connector_2_1" type="fixed">
+    <origin xyz="6.93889e-18 5.52943e-18 -0.004975" rpy="0 -0 0" />
+    <axis xyz="0 0 1" />
+    <parent link="meca_bota_eye_min_p001_main_body__thread2" />
+    <child link="mate_connector_2" />
+  </joint>
+  <joint name="meca_bota_eye_mate_connector_8" type="fixed">
+    <origin xyz="-1.60215e-18 -0.014 -0.014" rpy="-1.5708 0 0" />
+    <axis xyz="-0 -1 -0" />
+    <parent link="mate_connector_8" />
+    <child link="meca_bota_eye_part_1_1" />
+  </joint>
+  <joint name="meca_bota_eye_group_1_fastened_joint_7" type="fixed">
+    <origin xyz="0.00402238 0.00574456 0.00187315" rpy="-0.410773 0.272643 3.08446" />
+    <axis xyz="0 0 1" />
+    <parent link="meca_bota_eye_par_00006_prt_lightpipe_ip68__revolve1_1" />
+    <child link="meca_bota_eye_par_00006_prt_lightpipe_ip68__revolve1" />
+  </joint>
+  <joint name="meca_bota_eye_group_1_fastened_joint_1" type="fixed">
+    <origin xyz="0.0175 0.0095 0" rpy="0 -1.5708 0" />
+    <axis xyz="-0 -0 -1" />
+    <parent link="meca_bota_eye_din_912_m2_5_x_12_____12s_a2_70_nt_din_912_m2_5_x_12_____12s_a2_70_nt__thdschpat" />
+    <child link="meca_bota_eye_par_00009_prt_oring_23x1_nbr_50__o_ring" />
+  </joint>
+  <joint name="meca_bota_eye_fastened_3" type="fixed">
+    <origin xyz="0.006 -0.003 -0.001" rpy="-1.5708 6.12323e-17 6.16298e-33" />
+    <axis xyz="0 -1 0" />
+    <parent link="meca_bota_eye_part_1_1" />
+    <child link="meca_bota_eye_part_1_2" />
+  </joint>
+  <joint name="meca_bota_eye_fastened_4" type="fixed">
+    <origin xyz="8.01075e-19 -0.014 0.014" rpy="3.14159 -0 0" />
+    <axis xyz="0 1 0" />
+    <parent link="meca_bota_eye_part_1_1" />
+    <child link="meca_bota_eye_part_1_3" />
+  </joint>
+  <joint name="meca_bota_eye_fastened_5" type="fixed">
+    <origin xyz="-0.007 -0.007 0.014" rpy="2.64361e-32 -9.24702e-16 -6.12323e-17" />
+    <axis xyz="0 0 1" />
+    <parent link="meca_bota_eye_part_1_1" />
+    <child link="meca_bota_eye_part_1" />
+  </joint>
+  <joint name="meca_bota_eye_mate_connector_11" type="fixed">
+    <origin xyz="-0.007 -0.007 0.014" rpy="0 -9.24702e-16 0" />
+    <axis xyz="0 0 1" />
+    <parent link="meca_bota_eye_part_1_1" />
+    <child link="mate_connector_11" />
+  </joint>
+  <joint name="meca_bota_eye_mate_connector_5" type="fixed">
+    <origin xyz="0.006 -0.003 -0.001" rpy="0 -0 0" />
+    <axis xyz="0 0 1" />
+    <parent link="meca_bota_eye_part_1_1" />
+    <child link="mate_connector_5" />
+  </joint>
+  <joint name="meca_bota_eye_group_1_fastened_joint_6" type="fixed">
+    <origin xyz="-0.00880081 -0.00672831 0.0267964" rpy="-0.741765 -1.02696e-15 2.53073" />
+    <axis xyz="0 0 1" />
+    <parent link="meca_bota_eye_par_00006_prt_lightpipe_ip68__revolve1" />
+    <child link="meca_bota_eye_lap_p002_m8_cable_gland__fillet1" />
+  </joint>
+  <joint name="meca_bota_eye_group_1_fastened_joint" type="fixed">
+    <origin xyz="-0.00822724 0.00475 0.0175" rpy="0 1.5708 -0" />
+    <axis xyz="-0 -0 -1" />
+    <parent link="meca_bota_eye_par_00009_prt_oring_23x1_nbr_50__o_ring" />
+    <child link="meca_bota_eye_din_912_m2_5_x_12_____12s_a2_70_nt_din_912_m2_5_x_12_____12s_a2_70_nt__thdschpat_2" />
+  </joint>
+  <joint name="meca_bota_eye_fastened_2" type="fixed">
+    <origin xyz="-0.006 0.003 -0.066" rpy="0 0 -1.5708" />
+    <axis xyz="0 0 1" />
+    <parent link="meca_bota_eye_part_1_2" />
+    <child link="meca_bota_eye_min_p000_0_5mmm_extra_sensing_element__sensing_element" />
+  </joint>
+  <joint name="meca_bota_eye_mate_connector_12" type="fixed">
+    <origin xyz="-0.006 0.003 -0.066" rpy="0 0 -1.5708" />
+    <axis xyz="0 0 1" />
+    <parent link="meca_bota_eye_part_1_2" />
+    <child link="mate_connector_12" />
+  </joint>
+  <joint name="meca_bota_eye_mate_connector_6" type="fixed">
+    <origin xyz="0 0 0" rpy="1.5708 -0 0" />
+    <axis xyz="0 0 1" />
+    <parent link="meca_bota_eye_part_1_2" />
+    <child link="mate_connector_6" />
+  </joint>
+  <joint name="meca_bota_eye_mate_connector_7" type="fixed">
+    <origin xyz="0 0 0" rpy="-1.5708 0 0" />
+    <axis xyz="0 0 1" />
+    <parent link="meca_bota_eye_part_1_3" />
+    <child link="mate_connector_7" />
+  </joint>
+  <joint name="meca_bota_eye_mate_connector_9" type="fixed">
+    <origin xyz="0 -0.08 0" rpy="0 1.5708 -1.5708" />
+    <axis xyz="0 0 1" />
+    <parent link="meca_bota_eye_part_1_3" />
+    <child link="mate_connector_9" />
+  </joint>
+  <joint name="meca_bota_eye_mate_connector_10" type="fixed">
+    <origin xyz="0 0 0" rpy="0 1.84833e-48 0" />
+    <axis xyz="0 0 1" />
+    <parent link="meca_bota_eye_part_1" />
+    <child link="mate_connector_10" />
+  </joint>
+  <joint name="meca_bota_eye_group_1_fastened_joint_2" type="fixed">
+    <origin xyz="0.0032 -0.00475 -0.00777276" rpy="6.10623e-16 1.33422e-24 -3.14159" />
+    <axis xyz="0 0 1" />
+    <parent link="meca_bota_eye_lap_p002_m8_cable_gland__fillet1" />
+    <child link="meca_bota_eye_din_912_m2_5_x_12_____12s_a2_70_nt_din_912_m2_5_x_12_____12s_a2_70_nt__thdschpat_1" />
+  </joint>
+  <joint name="meca_bota_eye_group_1_fastened_joint_5" type="fixed">
+    <origin xyz="0.0032 -0.00475 0.0259268" rpy="-1.5708 -0 -1.5708" />
+    <axis xyz="-0 -0 -1" />
+    <parent link="meca_bota_eye_din_912_m2_5_x_12_____12s_a2_70_nt_din_912_m2_5_x_12_____12s_a2_70_nt__thdschpat_2" />
+    <child link="meca_bota_eye_oring_minione_uart_gland_manufacturing__revolve1" />
+  </joint>
+  <joint name="meca_bota_eye_mate_connector_4" type="fixed">
+    <origin xyz="0 0 0" rpy="0 -0 0" />
+    <axis xyz="0 0 1" />
+    <parent link="meca_bota_eye_min_p000_0_5mmm_extra_sensing_element__sensing_element" />
+    <child link="mate_connector_4" />
+  </joint>
+  <joint name="meca_bota_eye_group_1_fastened_joint_4" type="fixed">
+    <origin xyz="0.02 -0.00475 -0.00822724" rpy="0 1.5708 -0" />
+    <axis xyz="0 0 1" />
+    <parent link="meca_bota_eye_din_912_m2_5_x_12_____12s_a2_70_nt_din_912_m2_5_x_12_____12s_a2_70_nt__thdschpat_1" />
+    <child link="meca_bota_eye_min_a001_sensing_element__1_" />
+  </joint>
+  <joint name="mate_connector_2_1_to_ee_link" type="fixed">
+    <parent link="mate_connector_2_1" />
+    <child link="ee_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <joint name="mate_connector_6_to_ee_tool_link" type="fixed">
+    <parent link="mate_connector_6" />
+    <child link="ee_tool_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <joint name="mate_connector_9_to_ee_tool_tip" type="fixed">
+    <parent link="mate_connector_9" />
+    <child link="ee_tool_tip" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <joint name="ee_tool_tip_to_ee_tool_tip2" type="fixed">
+    <parent link="ee_tool_tip" />
+    <child link="ee_tool_tip2" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+</robot>

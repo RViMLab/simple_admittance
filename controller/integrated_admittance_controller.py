@@ -405,6 +405,7 @@ class IntegratedAdmittanceController:
 
         self._setup_robot_model()
         self._init_kinematics()
+        self._init_wrench_transform()
         self._init_admittance()
         self._build_optimization_problem()
         self._init_state()
@@ -532,6 +533,53 @@ class IntegratedAdmittanceController:
             )
             self.jacobian_func = None
 
+
+    def _init_wrench_transform(self) -> None:
+        self._sensor_to_tip = None
+        sensor = self.config.get("hardware", {}).get("force_sensor", {})
+        sensor_link = sensor.get("frame")
+        if sensor.get("driver") == "bota_ftstack" and not sensor_link:
+            raise ValueError("bota_ftstack control requires hardware.force_sensor.frame")
+        if not sensor_link:
+            return
+        if self.end_link_name != self.tip_link_name:
+            raise ValueError("Sensor wrench transfer requires tracking the admittance tip link")
+        expected_joints = [f"meca_axis_{axis}_joint" for axis in range(1, 7)]
+        if self.robot.actuated_joint_names != expected_joints:
+            raise ValueError("The Meca Eye model must use Meca joint order (axes 1 through 6)")
+
+        urdf = self.robot.get_urdf()
+        if sensor_link not in urdf.link_map:
+            raise ValueError(f"Force sensor frame {sensor_link!r} is missing from the URDF")
+        root = urdf.get_root()
+        sensor_chain = urdf.get_chain(root, sensor_link, links=False)
+        tip_chain = urdf.get_chain(root, self.tip_link_name, links=False)
+        relative_joints = set(sensor_chain).symmetric_difference(tip_chain)
+        if any(urdf.joint_map[joint].type != "fixed" for joint in relative_joints):
+            raise ValueError("Force sensor frame must be rigidly attached to the admittance tip")
+
+        q = np.zeros(self.ndof)
+        sensor_rotation = np.asarray(self.robot.get_link_rotation(sensor_link, q, self.base_link))
+        tip_rotation = np.asarray(self.tip_link_rot_func(q))
+        sensor_position = np.asarray(
+            self.robot.get_link_position(sensor_link, q, self.base_link)
+        ).reshape(3)
+        tip_position = np.asarray(
+            self.robot.get_link_position(self.tip_link_name, q, self.base_link)
+        ).reshape(3)
+        self._sensor_to_tip = (
+            tip_rotation.T @ sensor_rotation,
+            tip_rotation.T @ (sensor_position - tip_position),
+        )
+
+    def _wrench_at_tip(self, wrench: np.ndarray) -> np.ndarray:
+        if self._sensor_to_tip is None:
+            return wrench
+        rotation, sensor_origin = self._sensor_to_tip
+        wrench = np.asarray(wrench, dtype=float).reshape(6)
+        force = rotation @ wrench[:3]
+        torque = rotation @ wrench[3:] + np.cross(sensor_origin, force)
+        return np.concatenate((force, torque))
 
     def _init_admittance(self) -> None:
         # Translated note in English.
@@ -815,7 +863,7 @@ class IntegratedAdmittanceController:
         self.admittance.rot_damping = max(self.base_rot_damping * rot_scale, 0.0)
 
         # Translated note in English.
-        vel, ang_vel = self.gen_motion_from_wrench(ee_force, rot_gain)
+        vel, ang_vel = self.gen_motion_from_wrench(self._wrench_at_tip(ee_force), rot_gain)
 
         # Translated note in English.
         current_rot_tip = np.array(self.tip_link_rot_func(current_joint_state))

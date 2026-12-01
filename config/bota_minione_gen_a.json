@@ -1,0 +1,19 @@
+{"driver_config": {
+  "product_name": "BFT-MN2S-SER-UB",
+  "serial_number": "",
+  "communication_interface_name": "Bota_Binary",
+  "communication_interface_params": {
+    "com_port": "/dev/ttyACM0",
+    "baudrate": 460800
+  },
+  "sensor_operation_params": {
+    "app_mode": 1,
+    "app_submode": 1
+  },
+  "driver_operation_params": {
+    "runtime_verbosity": false,
+    "register_with_daemon": false,
+    "skip_metadata_reading": false,
+    "transform_imu_to_wrench_frame": false
+  }
+}}

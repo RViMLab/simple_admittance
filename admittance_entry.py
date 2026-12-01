@@ -1,5 +1,7 @@
 import argparse
 import csv
+import json
+import math
 import threading
 import time
 from datetime import datetime
@@ -9,26 +11,81 @@ from typing import Callable, Optional
 import numpy as np
 import yaml
 
-from hardware.ftsensor import CustomBotaSerialSensor
-from controller.integrated_admittance_controller import IntegratedAdmittanceController
+from hardware.sensor_runtime import SensorReadError, create_force_sensor_runtime
 
 
 def _default_config_path() -> Path:
     return Path(__file__).resolve().parent / "config" / "config_admit.yaml"
 
 
-def _load_and_resolve_config(config_path: Path) -> dict:
+def _merge_config(base: dict, overrides: dict) -> dict:
+    result = base.copy()
+    for key, value in overrides.items():
+        if isinstance(value, dict) and isinstance(result.get(key), dict):
+            value = _merge_config(result[key], value)
+        result[key] = value
+    return result
+
+
+def _load_and_resolve_config(config_path: Path, parents: tuple[Path, ...] = ()) -> dict:
+    config_path = config_path.resolve()
+    if config_path in parents:
+        raise ValueError(f"Circular config inheritance at {config_path}")
     with config_path.open("r", encoding="utf-8") as f:
         config = yaml.safe_load(f)
 
-    params = dict(config.get("parameters", {}))
-    urdf_str = str(params.get("urdf_string", "")).strip()
-    if urdf_str == "":
+    params = config.get("parameters", {})
+    urdf_path = params.get("urdf_string")
+    if urdf_path and urdf_path != "load_in_python_script":
+        params["urdf_string"] = str((config_path.parent / urdf_path).resolve())
+    options = config.get("hardware", {}).get("force_sensor", {}).get("driver_options", {})
+    if options.get("config_file"):
+        options["config_file"] = str((config_path.parent / options["config_file"]).resolve())
+
+    base = config.pop("extends", None)
+    if base:
+        config = _merge_config(
+            _load_and_resolve_config(config_path.parent / base, (*parents, config_path)), config
+        )
+    if not config.get("parameters", {}).get("urdf_string"):
         raise ValueError("parameters.urdf_string is required")
-    if not Path(urdf_str).is_absolute():
-        params["urdf_string"] = str((config_path.parent / urdf_str).resolve())
-    config["parameters"] = params
     return config
+
+
+def _create_sensor(config: dict, port: str, alpha: float):
+    settings = config.get("hardware", {}).get("force_sensor", {})
+    driver = settings.get("driver", "bota_serial")
+    if driver == "bota_ftstack":
+        return create_force_sensor_runtime(
+            _merge_config(config, {"hardware": {"force_sensor": {"port": port, "alpha": alpha}}})
+        )
+    if driver != "bota_serial":
+        raise ValueError(f"Unknown force sensor driver {driver!r}")
+    from hardware.ftsensor import CustomBotaSerialSensor
+
+    return CustomBotaSerialSensor(port=port, alpha=alpha)
+
+
+def run_sensor_only(config: dict, port: str, alpha: float, samples: int, period: float) -> None:
+    sensor = _create_sensor(config, port, alpha)
+    try:
+        sensor.start()
+        for index in range(samples):
+            raw, control = sensor.get_wrench_sample()
+            sample = sensor.last_sample
+            print(json.dumps({
+                "sample": index,
+                "wrench_raw_SI": raw.tolist(),
+                "wrench_control_SI": control.tolist(),
+                "sequence": sample.sequence,
+                "status": sample.status,
+                "received_monotonic_s": sample.received_monotonic_s,
+                "device_timestamp_us": sample.device_timestamp_us,
+            }))
+            if period and index + 1 < samples:
+                time.sleep(period)
+    finally:
+        sensor.shutdown()
 
 
 def _init_joint_state(config: dict) -> np.ndarray:
@@ -67,6 +124,8 @@ class HardwareAdmittanceSession:
         sensor_alpha: float,
         use_deadband: bool,
     ) -> None:
+        from controller.integrated_admittance_controller import IntegratedAdmittanceController
+
         self.config = config
         self.robot_ip = robot_ip
         self.sensor_port = sensor_port
@@ -84,6 +143,8 @@ class HardwareAdmittanceSession:
 
         self.robot = None
         self.sensor = None
+        self._uses_ftstack = config.get("hardware", {}).get("force_sensor", {}).get("driver") == "bota_ftstack"
+        self.sensor_fault: Optional[SensorReadError] = None
 
         self._handguide_stop = threading.Event()
         self._handguide_thread: Optional[threading.Thread] = None
@@ -111,18 +172,27 @@ class HardwareAdmittanceSession:
         except Exception as exc:
             raise ImportError("mecademicpy is required for hardware mode") from exc
 
-        self.robot = mdr.Robot()
-        self.robot.Connect(address=self.robot_ip, enable_synchronous_mode=False)
+        self.sensor_fault = None
+        try:
+            if self._uses_ftstack:
+                self.sensor = _create_sensor(self.config, self.sensor_port, self.sensor_alpha)
+                self.sensor.start()
+            self.robot = mdr.Robot()
+            self.robot.Connect(address=self.robot_ip, enable_synchronous_mode=False)
 
-        if home_robot:
-            self.robot.ActivateAndHome()
-            self.robot.WaitHomed()
-        else:
-            self.robot.ActivateRobot()
+            if home_robot:
+                self.robot.ActivateAndHome()
+                self.robot.WaitHomed()
+            else:
+                self.robot.ActivateRobot()
 
-        time.sleep(0.5)
-        self.sensor = CustomBotaSerialSensor(port=self.sensor_port, alpha=self.sensor_alpha)
-        self.sensor.start()
+            time.sleep(0.5)
+            if not self._uses_ftstack:
+                self.sensor = _create_sensor(self.config, self.sensor_port, self.sensor_alpha)
+                self.sensor.start()
+        except BaseException:
+            self.disconnect()
+            raise
 
     def disconnect(self) -> None:
         self.stop_replay()
@@ -131,7 +201,10 @@ class HardwareAdmittanceSession:
 
         if self.sensor is not None:
             try:
-                self.sensor.end()
+                if self._uses_ftstack:
+                    self.sensor.shutdown()
+                else:
+                    self.sensor.end()
             except Exception as exc:
                 print(f"Force sensor cleanup failed: {exc}")
             finally:
@@ -144,6 +217,8 @@ class HardwareAdmittanceSession:
                 pass
             try:
                 self.robot.DeactivateRobot()
+                if self._uses_ftstack:
+                    self.robot.WaitDeactivated()
             except Exception:
                 pass
             try:
@@ -156,6 +231,9 @@ class HardwareAdmittanceSession:
     def _get_wrench(self) -> np.ndarray:
         if self.sensor is None:
             raise RuntimeError("Force sensor is not connected")
+        if self._uses_ftstack:
+            _, control = self.sensor.get_wrench_sample(use_deadband=self.use_deadband)
+            return control
         if self.use_deadband:
             return np.asarray(self.sensor.get_wrench_deadband(), dtype=float)
         return np.asarray(self.sensor.get_wrench_alpha(), dtype=float)
@@ -164,19 +242,24 @@ class HardwareAdmittanceSession:
         if self.robot is None:
             raise RuntimeError("Robot is not connected")
         with self._io_lock:
-            q = np.deg2rad(np.asarray(self.robot.GetJoints(), dtype=float))
+            q = np.deg2rad(np.asarray(self.robot.GetJoints(), dtype=float).reshape(6))
             wrench = self._get_wrench()
         with self._status_lock:
             self.last_q = q.copy()
             self.last_wrench = wrench.copy()
         return q, wrench
 
-    def move_home(self) -> None:
+    def _check_motion_ready(self) -> None:
         if self.robot is None:
             raise RuntimeError("Robot is not connected")
+        if self.sensor_fault is not None:
+            raise RuntimeError(f"Reconnect after sensor fault: {self.sensor_fault}")
+
+    def move_home(self) -> None:
         self.stop_replay()
         self.stop_handguide()
         with self._io_lock:
+            self._check_motion_ready()
             self.robot.MoveJoints(*[float(v) for v in np.rad2deg(self.home_q_rad)])
             self.robot.WaitIdle()
 
@@ -187,7 +270,16 @@ class HardwareAdmittanceSession:
                 break
             tic = time.time()
 
-            q, wrench = self.read_state()
+            try:
+                q, wrench = self.read_state()
+            except SensorReadError as exc:
+                self.sensor_fault = exc
+                with self._io_lock:
+                    try:
+                        self.robot.ClearMotion()
+                    except Exception as stop_error:
+                        print(f"Failed to clear robot motion after sensor fault: {stop_error}")
+                return
             dq = self.controller(
                 target_poses=None,
                 current_joint_state=q,
@@ -196,6 +288,8 @@ class HardwareAdmittanceSession:
             )
             q_cmd = np.clip(q + dq * self.dt, self.q_min, self.q_max)
             with self._io_lock:
+                if self._handguide_stop.is_set():
+                    break
                 self.robot.MoveJoints(*[float(v) for v in np.rad2deg(q_cmd)])
 
             if i % print_every == 0:
@@ -212,8 +306,7 @@ class HardwareAdmittanceSession:
     def start_handguide(self, print_every: int = 50, max_steps: int = 0) -> bool:
         if self._handguide_thread is not None and self._handguide_thread.is_alive():
             return False
-        if self.robot is None:
-            raise RuntimeError("Robot is not connected")
+        self._check_motion_ready()
         if self.is_replaying():
             raise RuntimeError("Cannot start hand-guide while replay is running")
 
@@ -346,12 +439,11 @@ class HardwareAdmittanceSession:
     def start_replay(self, csv_path: Path, speed: float = 1.0) -> bool:
         if self._replay_thread is not None and self._replay_thread.is_alive():
             return False
-        if self.robot is None:
-            raise RuntimeError("Robot is not connected")
         if speed <= 0.0:
             raise ValueError("Replay speed must be positive")
 
         self.stop_handguide()
+        self._check_motion_ready()
         self.stop_record()
         self._replay_stop.clear()
         self._replay_thread = threading.Thread(
@@ -375,6 +467,8 @@ class HardwareAdmittanceSession:
 
 
 def run_sim_loop(config: dict, steps: int, print_every: int) -> None:
+    from controller.integrated_admittance_controller import IntegratedAdmittanceController
+
     controller = IntegratedAdmittanceController(config)
     params = config.get("parameters", {})
     dt = float(params.get("dt", 0.01))
@@ -458,6 +552,8 @@ def run_hardware_loop(
         session.start_handguide(print_every=max(1, print_every), max_steps=max(0, steps))
         while session.is_handguide_running():
             time.sleep(0.1)
+        if session.sensor_fault is not None:
+            raise session.sensor_fault
     except KeyboardInterrupt:
         print("\nStop signal received (Ctrl+C).")
     finally:
@@ -534,7 +630,11 @@ def run_hardware_gui(
             set_status("Stop replay before starting hand-guide.")
             return
 
-        session.start_handguide(print_every=50, max_steps=0)
+        try:
+            session.start_handguide(print_every=50, max_steps=0)
+        except RuntimeError as exc:
+            messagebox.showerror("Hand-Guide Error", str(exc))
+            return
         hand_guide_btn.configure(text="Stop Hand-Guide")
         set_status("Hand-guide running.")
 
@@ -616,6 +716,10 @@ def run_hardware_gui(
         root.grid_columnconfigure(col, weight=1)
 
     def poll_runtime_state() -> None:
+        if not session.is_handguide_running() and hand_guide_btn.cget("text") == "Stop Hand-Guide":
+            hand_guide_btn.configure(text="Hand-Guide")
+            if session.sensor_fault is not None:
+                set_status(f"Sensor fault: {session.sensor_fault}")
         if (not session.is_replaying()) and replay_btn.cget("text") == "Stop Replay":
             replay_btn.configure(text="Replay")
             set_status("Replay finished.")
@@ -640,14 +744,29 @@ def main() -> None:
     parser.add_argument("--steps", type=int, default=0, help="0 or negative for infinite run")
     parser.add_argument("--print-every", type=int, default=50)
     parser.add_argument("--robot-ip", type=str, default="192.168.0.100")
-    parser.add_argument("--sensor-port", type=str, default="/dev/ttyUSB0")
-    parser.add_argument("--sensor-alpha", type=float, default=0.1)
+    parser.add_argument("--sensor-port", help="Override the force sensor port in the selected config")
+    parser.add_argument("--sensor-alpha", type=float, help="Override the force sensor filter coefficient")
+    parser.add_argument("--sensor-only", action="store_true", help="Read FTStack samples without connecting a robot")
+    parser.add_argument("--samples", type=int, default=100, help="Number of sensor-only samples")
+    parser.add_argument("--sample-period", type=float, default=0.1, help="Seconds between sensor-only samples")
     parser.add_argument("--no-home", action="store_true")
     parser.add_argument("--raw-wrench", action="store_true")
     parser.add_argument("--record-dir", type=Path, default=Path("records"))
     args = parser.parse_args()
 
     config = _load_and_resolve_config(args.config)
+    sensor_settings = config.get("hardware", {}).get("force_sensor", {})
+    ftstack = sensor_settings.get("driver") == "bota_ftstack"
+    sensor_port = args.sensor_port or sensor_settings.get("port", "/dev/ttyACM0" if ftstack else "/dev/ttyUSB0")
+    sensor_alpha = args.sensor_alpha if args.sensor_alpha is not None else sensor_settings.get("alpha", 0.1)
+
+    if args.sensor_only:
+        if not ftstack:
+            parser.error("--sensor-only requires a bota_ftstack configuration")
+        if args.samples < 1 or not math.isfinite(args.sample_period) or args.sample_period < 0:
+            parser.error("--samples must be positive and --sample-period must be finite and nonnegative")
+        run_sensor_only(config, sensor_port, sensor_alpha, args.samples, args.sample_period)
+        return
 
     if args.mode == "hardware":
         run_hardware_loop(
@@ -655,8 +774,8 @@ def main() -> None:
             steps=args.steps,
             print_every=max(1, args.print_every),
             robot_ip=args.robot_ip,
-            sensor_port=args.sensor_port,
-            sensor_alpha=float(args.sensor_alpha),
+            sensor_port=sensor_port,
+            sensor_alpha=sensor_alpha,
             home_robot=not args.no_home,
             use_deadband=not args.raw_wrench,
         )
@@ -664,8 +783,8 @@ def main() -> None:
         run_hardware_gui(
             config=config,
             robot_ip=args.robot_ip,
-            sensor_port=args.sensor_port,
-            sensor_alpha=float(args.sensor_alpha),
+            sensor_port=sensor_port,
+            sensor_alpha=sensor_alpha,
             home_robot=not args.no_home,
             use_deadband=not args.raw_wrench,
             record_dir=args.record_dir,
