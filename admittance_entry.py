@@ -2,6 +2,7 @@ import argparse
 import csv
 import json
 import math
+import platform
 import threading
 import time
 from datetime import datetime
@@ -64,6 +65,12 @@ def _create_sensor(config: dict, port: str, alpha: float):
     from hardware.ftsensor import CustomBotaSerialSensor
 
     return CustomBotaSerialSensor(port=port, alpha=alpha)
+
+
+def _resolve_sensor_port(settings: dict, override: str | None) -> str:
+    default = "/dev/ttyACM0" if settings.get("driver") == "bota_ftstack" else "/dev/ttyUSB0"
+    ports = settings.get("ports", {})
+    return override or settings.get("port") or ports.get(platform.system().lower()) or default
 
 
 def run_sensor_only(config: dict, port: str, alpha: float, samples: int, period: float) -> None:
@@ -757,7 +764,7 @@ def main() -> None:
     config = _load_and_resolve_config(args.config)
     sensor_settings = config.get("hardware", {}).get("force_sensor", {})
     ftstack = sensor_settings.get("driver") == "bota_ftstack"
-    sensor_port = args.sensor_port or sensor_settings.get("port", "/dev/ttyACM0" if ftstack else "/dev/ttyUSB0")
+    sensor_port = _resolve_sensor_port(sensor_settings, args.sensor_port)
     sensor_alpha = args.sensor_alpha if args.sensor_alpha is not None else sensor_settings.get("alpha", 0.1)
 
     if args.sensor_only:

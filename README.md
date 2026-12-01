@@ -72,16 +72,19 @@ python admittance_entry.py --config config/config_admit_meca_eye.yaml --mode har
 python admittance_entry.py --config config/config_admit_meca_eye.yaml --mode gui --robot-ip 192.168.0.100
 ```
 
-The profile defaults to `/dev/ttyACM0`. Use `--sensor-port` to select another
-device path. On Windows x64, the pinned SDK provides a wheel for CPython 3.12
-and later. Pass the port shown in Device Manager, for example:
+The profile selects its port from `hardware.force_sensor.ports`. The defaults
+are `/dev/ttyACM0` on Linux and `COM3` on Windows. Edit the Windows entry to match
+the MiniONE port shown in Device Manager. A fixed `hardware.force_sensor.port`
+overrides the platform entry. `--sensor-port` takes precedence over both.
+
+On Windows x64, the pinned SDK provides a wheel for CPython 3.12 and later:
 
 ```powershell
 py -3.12 -m pip install bota-driver==1.1.18
-py -3.12 admittance_entry.py --config config/config_admit_meca_eye.yaml --sensor-only --sensor-port COM3
+py -3.12 admittance_entry.py --config config/config_admit_meca_eye.yaml --sensor-only
 ```
 
-Use the same `--sensor-port COM3` override with hardware or GUI mode.
+Hardware and GUI mode use the same port selection.
 
 The configured `715827883` µs timestamp wrap period was measured
 on MiniONE SN001375 with firmware V1.0.19. Verify the counter period before using

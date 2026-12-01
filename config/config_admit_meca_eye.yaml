@@ -14,7 +14,9 @@ admittance:
 hardware:
   force_sensor:
     driver: bota_ftstack
-    port: /dev/ttyACM0
+    ports:
+      linux: /dev/ttyACM0
+      windows: COM3  # Set this to the MiniONE port shown in Device Manager.
     frame: mate_connector_12
     axis_order: [0, 1, 2, 3, 4, 5]
     sign: [1, 1, 1, 1, 1, 1]

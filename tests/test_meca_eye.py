@@ -53,13 +53,21 @@ def sdk(monkeypatch):
     return frame, calls
 
 
-@pytest.mark.parametrize("port", ["/dev/ttyACM0", "COM3"])
-def test_sensor_only_cli(monkeypatch, sdk, capsys, port):
+@pytest.mark.parametrize(("system", "override", "port"), [
+    ("Linux", None, "/dev/ttyACM0"),
+    ("Windows", None, "COM3"),
+    ("Windows", "COM7", "COM7"),
+])
+def test_sensor_only_cli(monkeypatch, sdk, capsys, system, override, port):
     _, calls = sdk
-    monkeypatch.setattr(sys, "argv", [
+    monkeypatch.setattr(entry.platform, "system", lambda: system)
+    argv = [
         "admittance_entry.py", "--config", str(CONFIG), "--sensor-only",
-        "--sensor-port", port, "--samples", "2", "--sample-period", "0",
-    ])
+        "--samples", "2", "--sample-period", "0",
+    ]
+    if override is not None:
+        argv.extend(["--sensor-port", override])
+    monkeypatch.setattr(sys, "argv", argv)
     entry.main()
     assert calls == [port, "configure", "tare", "activate", "sensor shutdown"]
     samples = [json.loads(line) for line in capsys.readouterr().out.splitlines()]

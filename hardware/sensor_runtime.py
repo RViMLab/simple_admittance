@@ -39,7 +39,7 @@ def sensor_settings(config: dict) -> dict:
     if driver != "bota_ftstack":
         raise ValueError(f"expected bota_ftstack, got {driver!r}")
     allowed = {
-        "driver", "port", "alpha", "frame", "axis_order", "sign", "force_unit", "torque_unit",
+        "driver", "port", "ports", "alpha", "frame", "axis_order", "sign", "force_unit", "torque_unit",
         "deadband", "stale_timeout_s", "ok_status", "driver_options", "allow_throttled",
     }
     unknown = set(settings) - allowed
